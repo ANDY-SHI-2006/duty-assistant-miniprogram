@@ -1,0 +1,510 @@
+<view class="container" wx:if="{{!loading}}">
+  <view wx:if="{{!isAdmin}}" class="card">
+    <view class="empty-tip">{{texts.noPermission}}</view>
+  </view>
+
+  <view wx:else>
+    <view class="tab-bar-wrapper">
+      <scroll-view id="tabBarAdmin" scroll-x class="tab-bar-admin" scroll-left="{{tabScrollLeft}}" bindscroll="onTabScroll">
+        <view wx:for="{{tabs}}" wx:key="*this" wx:if="{{index !== 8}}" class="tab-admin {{currentTab === index ? 'active' : ''}}" data-index="{{index}}" bindtap="switchTab">{{item}}</view>
+        <!-- index 8 = 聊天标签，1.0.4 起隐藏（微信平台个人主体类目限制）；源码保留，恢复时去掉上面的 wx:if 即可 -->
+      </scroll-view>
+      <view wx:if="{{showLeftArrow}}" class="tab-arrow tab-arrow-left" bindtap="scrollTabLeft">◀</view>
+      <view wx:if="{{showRightArrow}}" class="tab-arrow tab-arrow-right" bindtap="scrollTabRight">▶</view>
+    </view>
+
+    <!-- 看板与周序号 -->
+    <view wx:if="{{currentTab === 0}}">
+      <view class="card" bindtap="goMessages">
+        <view class="card-title">{{texts.messagesTitle}}</view>
+        <view class="row">
+          <text style="font-size: 30rpx; font-weight: 600; color: {{unreadCount > 0 ? '#d32f2f' : '#333'}};">{{texts.unreadMessages}}</text>
+          <text style="font-size: 40rpx; font-weight: 600; color: {{unreadCount > 0 ? '#d32f2f' : '#2e7d32'}};">{{unreadCount}}</text>
+        </view>
+      </view>
+      <view style="margin: 0 0 20rpx 24rpx;">
+        <button class="btn btn-secondary" size="mini" bindtap="clearMessages">{{texts.clearMessages}}</button>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.weekCode}}</view>
+        <view class="row">
+          <text class="text-muted">{{weekStartStr}}</text>
+          <text style="font-size: 40rpx; font-weight: 600; color: #2e7d32;">{{code}}</text>
+        </view>
+        <view class="list-actions" style="margin-top: 20rpx;">
+          <button class="btn btn-secondary" bindtap="copyCode">{{texts.copyCode}}</button>
+          <button class="btn btn-warning" bindtap="resetCode">{{texts.generateCode}}</button>
+        </view>
+        <button class="btn btn-secondary" style="margin-top: 16rpx;" bindtap="initSystem">{{texts.init}}</button>
+        <view class="text-muted" style="margin-top: 12rpx;">{{texts.initTip}}</view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{tabs[0]}}</view>
+        <view wx:if="{{!code}}" class="empty-tip" style="color: #d32f2f;">{{texts.initNeeded}}</view>
+        <view class="row"><text>{{texts.totalStudents}}</text><text>{{dashboard.totalStudents}}</text></view>
+        <view class="row"><text>{{texts.assigned}}</text><text>{{dashboard.assigned}}</text></view>
+        <view class="row"><text>{{texts.unassignedStudents}}</text><text style="color: {{dashboard.unassignedStudents > 0 ? '#d32f2f' : '#333'}};">{{dashboard.unassignedStudents}}</text></view>
+        <view class="row"><text>{{texts.unclaimedJobs}}</text><text style="color: {{dashboard.unclaimedJobs > 0 ? '#d32f2f' : '#333'}};">{{dashboard.unclaimedJobs}}</text></view>
+        <view class="row"><text>{{texts.pendingSubmissions}}</text><text style="color: {{dashboard.pendingSubmissions > 0 ? '#d32f2f' : '#333'}};">{{dashboard.pendingSubmissions}}</text></view>
+        <view class="row"><text>{{texts.approvedSubmissions}}</text><text>{{dashboard.approvedSubmissions}}</text></view>
+        <view class="row"><text>{{texts.pendingSwaps}}</text><text style="color: {{dashboard.pendingSwaps > 0 ? '#d32f2f' : '#333'}};">{{dashboard.pendingSwaps}}</text></view>
+        <view class="row" style="margin-top: 12rpx; padding-top: 12rpx; border-top: 2rpx solid #eee;">
+          <text>{{texts.pushQuotaLabel}}</text>
+          <text style="font-weight: 600; color: {{dashboard.pushQuota > 0 ? '#2e7d32' : '#d32f2f'}};">{{dashboard.pushQuota || 0}}</text>
+        </view>
+        <view class="row" style="margin-top: 8rpx;">
+          <text class="text-muted" style="font-size: 22rpx; flex: 1;">{{texts.pushQuotaTip}}</text>
+          <button class="btn btn-secondary" size="mini" style="width: 180rpx; flex-shrink: 0;" bindtap="topupQuota">{{texts.pushQuotaTopup}}</button>
+        </view>
+        <view class="row" style="margin-top: 8rpx;">
+          <text class="text-muted" style="font-size: 22rpx;">{{texts.cleanupPolicy}}</text>
+        </view>
+        <view class="row" wx:if="{{cleanupText}}">
+          <text class="text-muted" style="font-size: 22rpx;">{{cleanupText}}</text>
+        </view>
+      </view>
+    </view>
+
+    <!-- 值日生 -->
+    <view wx:if="{{currentTab === 1}}">
+      <view class="card">
+        <view class="card-title">{{texts.studentViewWeek}}</view>
+        <view class="form-item">
+          <picker mode="multiSelector" range="{{studentViewWeekMultiRange}}" value="{{studentViewWeekMultiValue}}" bindcolumnchange="onStudentViewWeekColumnChange" bindchange="onStudentViewWeekChange">
+            <view class="input picker">{{studentViewWeek || texts.studentViewWeek}}</view>
+          </picker>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.msgTitle}}</view>
+        <view class="form-item">
+          <text class="label">{{texts.msgSceneLabel}}</text>
+          <picker mode="selector" range="{{msgSceneRange}}" value="{{msgScene}}" bindchange="onMsgSceneChange">
+            <view class="input picker">{{msgSceneRange[msgScene]}}</view>
+          </picker>
+        </view>
+        <view class="form-item" wx:if="{{msgScene === 1 || (msgScene >= 3 && msgScene <= 5)}}">
+          <text class="label">{{texts.msgStudent}}</text>
+          <picker mode="selector" range="{{msgScene === 1 ? msgStudentRange : msgDmRange}}" value="{{msgStudentIndex}}" bindchange="onMsgStudentChange">
+            <view class="input picker">{{msgStudentIndex >= 0 ? (msgScene === 1 ? msgStudentRange[msgStudentIndex] : msgDmRange[msgStudentIndex]) : texts.msgPick}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.msgLangLabel}}</text>
+          <view style="display: flex;">
+            <button class="btn {{msgLang === 'zh' ? 'btn-primary' : 'btn-secondary'}}" size="mini" style="flex: 1; margin-right: 16rpx;" data-lang="zh" bindtap="onMsgLangChange">{{texts.msgLangZh}}</button>
+            <button class="btn {{msgLang === 'en' ? 'btn-primary' : 'btn-secondary'}}" size="mini" style="flex: 1; margin-right: 16rpx;" data-lang="en" bindtap="onMsgLangChange">EN</button>
+            <button class="btn {{msgLang === 'both' ? 'btn-primary' : 'btn-secondary'}}" size="mini" style="flex: 1;" data-lang="both" bindtap="onMsgLangChange">{{texts.msgLangBoth}}</button>
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.msgSign}}</text>
+          <input class="input" placeholder="{{texts.msgSign}}" value="{{signName}}" bindinput="onSignInput" />
+        </view>
+        <view class="form-item">
+          <textarea class="textarea" style="min-height: 320rpx;" value="{{msgText}}" bindinput="onMsgInput" maxlength="-1" auto-height />
+        </view>
+        <button class="btn btn-primary" bindtap="copyMsg">{{texts.msgCopy}}</button>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.addStudent}}</view>
+        <view class="form-item">
+          <text class="label">{{texts.studentName}}</text>
+          <input class="input" placeholder="{{texts.studentName}}" data-field="newStudentName" value="{{newStudentName}}" bindinput="onStudentInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.studentWeek}}</text>
+          <view class="input picker">{{studentViewWeek}}</view>
+        </view>
+        <button class="btn btn-primary" bindtap="addStudent">{{texts.addStudent}}</button>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.batchTitle}}</view>
+        <view class="text-muted" style="margin-bottom: 16rpx; line-height: 1.6;">{{texts.batchTip}}</view>
+        <view class="form-item">
+          <textarea class="textarea batch-textarea" placeholder="{{texts.batchPlaceholder}}" data-field="batchStudentText" value="{{batchStudentText}}" bindinput="onBatchInput" maxlength="-1" auto-height />
+        </view>
+        <button class="btn btn-primary" loading="{{batchLoading}}" disabled="{{batchLoading}}" bindtap="batchAddStudents">{{texts.batchImport}}</button>
+        <view wx:if="{{batchResults.length > 0}}" class="batch-result">
+          <view class="card-title" style="margin-top: 24rpx;">{{texts.batchResult}}</view>
+          <view class="batch-summary text-muted">{{batchSummary}}</view>
+          <view class="batch-table">
+            <view class="batch-header">
+              <text class="batch-col-line">#</text>
+              <text class="batch-col-name">{{texts.studentName}}</text>
+              <text class="batch-col-date">{{texts.studentWeek}}</text>
+              <text class="batch-col-result">{{texts.batchResultCol}}</text>
+            </view>
+            <view wx:for="{{batchResults}}" wx:key="line" class="batch-row">
+              <view class="batch-cells">
+                <text class="batch-col-line text-muted">#{{item.line}}</text>
+                <text class="batch-col-name">{{item.name}}</text>
+                <text class="batch-col-date">{{item.date || '-'}}</text>
+                <text wx:if="{{item.ok}}" class="batch-col-result batch-status ok">{{item.studentNo}}</text>
+                <text wx:else class="batch-col-result batch-status fail">{{item.reason}}</text>
+              </view>
+              <view wx:if="{{!item.ok && item.original}}" class="batch-original text-muted">{{texts.batchOriginal}}：{{item.original}}</view>
+            </view>
+          </view>
+          <button class="btn btn-secondary" style="margin-top: 20rpx;" bindtap="copyBatchResults">{{texts.batchCopy}}</button>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{studentViewWeek}} {{texts.studentWeekGroupSuffix}}</view>
+        <view wx:if="{{students.length === 0}}" class="empty-tip">{{texts.empty}}</view>
+        <view wx:for="{{students}}" wx:key="_id" class="list-item">
+          <view class="row"><text>{{item.name}}</text><text class="status {{item.progress.status === 'completed' ? 'status-done' : item.progress.status === 'inProgress' ? 'status-active' : item.progress.status === 'notGrabbed' ? 'status-active' : ''}}">{{item.progress.status === 'notGrabbed' ? texts.progressNotGrabbed : item.progress.status === 'notStarted' ? texts.progressNotStarted : item.progress.status === 'inProgress' ? texts.progressInProgress + ' ' + item.progress.approved + '/' + item.progress.total : item.progress.status === 'noCheckpoints' ? texts.progressNoCheckpoints : texts.progressCompleted}}</text></view>
+          <view class="text-muted" wx:if="{{item.progress.jobTitle}}">{{texts.cpJob}}：{{item.progress.jobTitle}}</view>
+          <view class="text-muted">{{texts.weekStart}}：{{item.weekStr}} | {{item.openid ? texts.bound : texts.unbound}}</view>
+          <view class="list-actions">
+            <button class="btn btn-secondary" size="mini" data-no="{{item.studentNo}}" bindtap="copyStudentNo">{{texts.copyStudentNo}}</button>
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="renameDutyStudent">{{texts.rename}}</button>
+            <button wx:if="{{item.openid}}" class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="unbindStudent">{{texts.unbind}}</button>
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="deleteStudent">{{texts.delete}}</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 工作 -->
+    <view wx:if="{{currentTab === 2}}">
+      <view class="card">
+        <view class="card-title">{{editingJobId ? texts.editJob : texts.addJob}}</view>
+        <view class="form-item">
+          <text class="label">{{texts.jobTitle}}</text>
+          <input class="input" placeholder="{{texts.jobTitle}}" data-field="newJobTitle" value="{{newJobTitle}}" bindinput="onJobInput" />
+        </view>
+        <view class="form-item">
+          <view style="display: flex; justify-content: space-between; align-items: center;">
+            <text class="label">{{texts.jobTitleEn}}</text>
+            <button class="btn btn-secondary" size="mini" loading="{{translatingJob}}" disabled="{{translatingJob}}" bindtap="translateJob">{{translatingJob ? texts.translating : texts.aiTranslate}}</button>
+          </view>
+          <input class="input" placeholder="{{texts.jobTitleEn}}" data-field="newJobTitleEn" value="{{newJobTitleEn}}" bindinput="onJobInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.jobContent}}</text>
+          <textarea class="textarea" placeholder="{{texts.jobContent}}" data-field="newJobContent" value="{{newJobContent}}" bindinput="onJobInput" maxlength="-1" auto-height />
+        </view>
+        <view class="form-item">
+          <view style="display: flex; justify-content: space-between; align-items: center;">
+            <text class="label">{{texts.jobContentEn}}</text>
+            <button class="btn btn-secondary" size="mini" loading="{{translatingJob}}" disabled="{{translatingJob}}" bindtap="translateJob">{{translatingJob ? texts.translating : texts.aiTranslate}}</button>
+          </view>
+          <textarea class="textarea" placeholder="{{texts.jobContentEn}}" data-field="newJobContentEn" value="{{newJobContentEn}}" bindinput="onJobInput" maxlength="-1" auto-height />
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.jobOrder}}</text>
+          <input class="input" type="number" placeholder="0" data-field="newJobOrder" value="{{newJobOrder}}" bindinput="onJobInput" />
+        </view>
+        <button class="btn btn-primary" bindtap="addOrUpdateJob">{{editingJobId ? texts.editJob : texts.addJob}}</button>
+        <button wx:if="{{editingJobId}}" class="btn btn-secondary" style="margin-top: 16rpx;" bindtap="cancelEditJob">{{texts.cancelEditJob}}</button>
+      </view>
+      <view class="card">
+        <view class="card-title">{{tabs[2]}}</view>
+        <view wx:for="{{jobs}}" wx:key="_id" class="list-item">
+          <view class="row"><text style="font-weight: 500;">{{item.displayTitle || item.title}}</text><text class="status {{item.enabled ? 'status-done' : 'status-active'}}">{{item.enabled ? texts.enabled : texts.disabled}}</text></view>
+          <view class="text-muted">{{item.displayContent || item.content}}</view>
+          <view class="list-actions">
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-index="{{index}}" bindtap="editJob">{{texts.edit}}</button>
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-enabled="{{item.enabled}}" bindtap="toggleJob">{{item.enabled ? texts.disabled : texts.enabled}}</button>
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="deleteJob">{{texts.delete}}</button>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 检查点 -->
+    <view wx:if="{{currentTab === 3}}">
+      <view class="card">
+        <view class="card-title">{{editingCpId ? texts.editCp : texts.addCp}}</view>
+        <view class="form-item">
+          <text class="label">{{texts.cpName}}</text>
+          <input class="input" placeholder="{{texts.cpName}}" data-field="newCpName" value="{{newCpName}}" bindinput="onCpInput" />
+        </view>
+        <view class="form-item">
+          <view style="display: flex; justify-content: space-between; align-items: center;">
+            <text class="label">{{texts.cpNameEn}}</text>
+            <button class="btn btn-secondary" size="mini" loading="{{translatingCheckpoint}}" disabled="{{translatingCheckpoint}}" bindtap="translateCheckpoint">{{translatingCheckpoint ? texts.translating : texts.aiTranslate}}</button>
+          </view>
+          <input class="input" placeholder="{{texts.cpNameEn}}" data-field="newCpNameEn" value="{{newCpNameEn}}" bindinput="onCpInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.cpDesc}}</text>
+          <textarea class="textarea" placeholder="{{texts.cpDesc}}" data-field="newCpDesc" value="{{newCpDesc}}" bindinput="onCpInput" maxlength="-1" auto-height />
+        </view>
+        <view class="form-item">
+          <view style="display: flex; justify-content: space-between; align-items: center;">
+            <text class="label">{{texts.cpDescEn}}</text>
+            <button class="btn btn-secondary" size="mini" loading="{{translatingCheckpoint}}" disabled="{{translatingCheckpoint}}" bindtap="translateCheckpoint">{{translatingCheckpoint ? texts.translating : texts.aiTranslate}}</button>
+          </view>
+          <textarea class="textarea" placeholder="{{texts.cpDescEn}}" data-field="newCpDescEn" value="{{newCpDescEn}}" bindinput="onCpInput" maxlength="-1" auto-height />
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.cpJob}}</text>
+          <picker mode="selector" range="{{jobPickerRange}}" value="{{cpJobPickerIndex}}" bindchange="onCpJobChange">
+            <view class="input picker">{{cpJobPickerIndex >= 0 ? jobPickerRange[cpJobPickerIndex] : texts.cpJob}}</view>
+          </picker>
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.cpOrder}}</text>
+          <input class="input" type="number" placeholder="0" data-field="newCpOrder" value="{{newCpOrder}}" bindinput="onCpInput" />
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.cpModel}} *</text>
+          <view class="flex" style="flex-wrap: wrap; margin-top: 12rpx;">
+            <view wx:for="{{newCpPhotos}}" wx:key="*this" style="position: relative; margin-right: 12rpx; margin-bottom: 12rpx;">
+              <image style="width: 120rpx; height: 120rpx; border-radius: 8rpx;" src="{{item}}" mode="aspectFill" data-url="{{item}}" data-urls="{{newCpPhotos}}" bindtap="previewPhoto" />
+              <view style="position: absolute; top: -12rpx; right: -12rpx; width: 36rpx; height: 36rpx; line-height: 36rpx; text-align: center; background: #d32f2f; color: #fff; border-radius: 50%; font-size: 24rpx;" data-index="{{index}}" catchtap="removeCpPhoto">×</view>
+            </view>
+            <button class="btn btn-secondary" size="mini" style="align-self: center;" bindtap="chooseModelPhoto">{{texts.uploadModel}}</button>
+          </view>
+        </view>
+        <button class="btn btn-primary" bindtap="addOrUpdateCheckpoint">{{editingCpId ? texts.editCp : texts.addCp}}</button>
+        <button wx:if="{{editingCpId}}" class="btn btn-secondary" style="margin-top: 16rpx;" bindtap="cancelEditCheckpoint">{{texts.cancelEditCp}}</button>
+      </view>
+      <view class="card">
+        <view class="card-title">{{tabs[3]}}</view>
+        <view wx:for="{{cpGroups}}" wx:key="jobId" wx:for-item="group">
+          <view class="list-item" style="background: #f0f4f0;" data-jobid="{{group.jobId}}" bindtap="toggleCpGroup">
+            <view class="row">
+              <text style="font-weight: 500;">{{group.jobTitle}}（{{group.items.length}}）</text>
+              <text class="text-muted">{{group.expanded ? '▲' : '▼'}}</text>
+            </view>
+          </view>
+          <block wx:if="{{group.expanded}}">
+            <view wx:for="{{group.items}}" wx:key="_id" class="list-item">
+              <view class="row"><text style="font-weight: 500;">{{item.nameDisplay || item.name}}</text><text class="status {{item.enabled ? 'status-done' : 'status-active'}}">{{item.enabled ? texts.enabled : texts.disabled}}</text></view>
+              <view class="text-muted">{{texts.cpJob}}：{{item.jobTitle}}</view>
+              <view class="text-muted">{{item.descDisplay || item.description}}</view>
+              <view class="flex" style="flex-wrap: wrap; margin-top: 12rpx;" wx:if="{{item.displayPhotos.length}}">
+                <image wx:for="{{item.displayPhotos}}" wx:for-item="photo" wx:key="*this" style="width: 120rpx; height: 120rpx; border-radius: 8rpx; margin-right: 12rpx; margin-bottom: 12rpx;" src="{{photo}}" mode="aspectFill" data-url="{{photo}}" data-urls="{{item.displayPhotos}}" bindtap="previewPhoto" />
+              </view>
+              <view class="list-actions">
+                <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-index="{{item._flatIndex}}" bindtap="editCheckpoint">{{texts.edit}}</button>
+                <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="deleteCheckpoint">{{texts.delete}}</button>
+              </view>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+
+    <!-- 审批与互换 -->
+    <view wx:if="{{currentTab === 4}}">
+      <view class="card">
+        <view class="card-title">{{texts.pendingSubmissions}}</view>
+        <view wx:if="{{submissions.length === 0}}" class="empty-tip">{{texts.submissionsEmpty}}</view>
+        <view wx:for="{{submissions}}" wx:key="_id" class="list-item">
+          <view class="row"><text>{{item.studentName}}</text><text class="text-muted">v{{item.version}}</text></view>
+          <view style="display: flex; margin-top: 12rpx;">
+            <view style="flex: 1; margin-right: 12rpx;">
+              <view style="font-weight: 500;">{{item.checkpointName}}</view>
+              <view class="text-muted" style="font-size: 24rpx; margin-top: 4rpx;">{{item.checkpointDescription}}</view>
+              <view class="flex" style="flex-wrap: wrap; margin-top: 12rpx;">
+                <image wx:for="{{item.modelPhotos}}" wx:for-item="photo" wx:key="*this" style="width: 160rpx; height: 160rpx; border-radius: 8rpx; margin-right: 8rpx; margin-bottom: 8rpx;" src="{{photo}}" mode="aspectFill" data-url="{{photo}}" data-urls="{{item.modelPhotos}}" bindtap="previewPhoto" />
+              </view>
+            </view>
+            <view style="flex: 1;">
+              <view style="font-weight: 500;">{{texts.submittedPhotos}}</view>
+              <view class="flex" style="flex-wrap: wrap; margin-top: 4rpx;">
+                <image wx:for="{{item.photoFileIDs}}" wx:for-item="url" wx:key="*this" style="width: 160rpx; height: 160rpx; border-radius: 8rpx; margin-right: 12rpx; margin-bottom: 12rpx;" src="{{url}}" mode="aspectFill" data-url="{{url}}" bindtap="previewPhoto" />
+              </view>
+            </view>
+          </view>
+          <view wx:if="{{item.note}}" class="text-muted" style="margin-top: 8rpx;">{{texts.note}}：{{item.note}}</view>
+          <view class="list-actions" style="margin-top: 16rpx; display: flex;">
+            <button class="btn btn-primary" style="flex: 1;" data-id="{{item._id}}" bindtap="approveSub">{{texts.approve}}</button>
+            <button class="btn btn-secondary" style="flex: 1; margin-left: 16rpx;" data-id="{{item._id}}" bindtap="rejectSub">{{texts.reject}}</button>
+          </view>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.swapLog}}</view>
+        <view wx:for="{{swapLog}}" wx:key="_id" class="list-item">
+          <view class="row"><text>{{item.fromDisplay}} → {{item.toDisplay}}</text><text class="status {{item.status === 'pending' ? 'status-active' : item.status === 'accepted' ? 'status-done' : ''}}">{{item.statusText}}</text></view>
+          <view class="text-muted">{{texts.reason}}：{{item.reason}}</view>
+          <view wx:if="{{item.replyReason}}" class="text-muted">{{texts.rejectReason}}：{{item.replyReason}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 管理员 -->
+    <view wx:if="{{currentTab === 5}}">
+      <view class="card">
+        <view class="card-title">{{texts.addAdmin}}</view>
+        <view class="form-item">
+          <text class="label">{{texts.visitorSelect}}</text>
+          <picker wx:if="{{visitors.length > 0}}" mode="selector" range="{{visitors}}" range-key="maskedOpenid" value="{{visitorPickerIndex}}" bindchange="onVisitorChange">
+            <view class="input picker">
+              <block wx:if="{{visitorPickerIndex >= 0}}">{{visitors[visitorPickerIndex].maskedOpenid}} · {{visitors[visitorPickerIndex].timeStr}}</block>
+              <block wx:else>{{texts.visitorPickerPlaceholder}}</block>
+            </view>
+          </picker>
+          <view wx:elif="{{visitorsLoaded}}" class="empty-tip" style="padding: 24rpx 0;">
+            <view>{{texts.visitorEmpty}}</view>
+            <view class="text-muted" style="margin-top: 8rpx;">{{texts.visitorEmptyTip}}</view>
+          </view>
+        </view>
+        <view class="form-item">
+          <text class="label">{{texts.adminName}}</text>
+          <input class="input" placeholder="{{texts.adminName}}" data-field="newAdminName" value="{{newAdminName}}" bindinput="onAdminInput" />
+        </view>
+        <button class="btn btn-primary" bindtap="addAdmin">{{texts.addAdmin}}</button>
+
+        <view class="manual-input-toggle" bindtap="toggleManualInput">
+          <text>{{texts.manualInput}}</text>
+          <text class="manual-input-chevron {{manualInputVisible ? 'up' : 'down'}}">▼</text>
+        </view>
+        <view wx:if="{{manualInputVisible}}" class="manual-input-area">
+          <view class="form-item">
+            <text class="label">{{texts.manualInputOpenid}}</text>
+            <input class="input" placeholder="openid" data-field="newAdminOpenid" value="{{newAdminOpenid}}" bindinput="onAdminInput" />
+          </view>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.inviteCardTitle}}</view>
+        <view class="list-actions" style="margin-bottom: 12rpx;">
+          <button class="btn btn-primary" size="mini" bindtap="createAdminInvite">{{invites.length ? texts.inviteRefresh : texts.inviteCreate}}</button>
+        </view>
+        <view class="text-muted" style="font-size: 22rpx; margin-bottom: 12rpx;">{{texts.inviteRuleTip}}</view>
+        <view wx:for="{{invites}}" wx:key="_id" class="list-item">
+          <view class="row"><text>{{item.inviteCode}}</text><text style="color: {{item.expired ? '#d32f2f' : '#888'}};">{{item.expired ? texts.inviteExpired : item.leftText}}</text></view>
+          <view class="list-actions">
+            <button class="btn btn-secondary" size="mini" data-code="{{item.inviteCode}}" bindtap="copyInviteCode">{{texts.inviteCopy}}</button>
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="deleteAdmin">{{texts.delete}}</button>
+          </view>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{tabs[5]}}</view>
+        <view wx:for="{{admins}}" wx:key="_id" class="list-item">
+          <view class="row"><text>{{item.name}}</text><text class="text-muted">{{item.openid}}</text></view>
+          <view class="list-actions">
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-name="{{item.name}}" bindtap="renameAdmin">{{texts.rename}}</button>
+            <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="deleteAdmin">{{texts.delete}}</button>
+          </view>
+        </view>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.visitorRecords}}</view>
+        <view wx:if="{{visitorRecords.length === 0}}" class="empty-tip">{{texts.visitorEmpty}}</view>
+        <view wx:for="{{visitorRecords}}" wx:key="openid" class="list-item">
+          <view class="row"><text class="text-muted">{{item.maskedOpenid}}</text><text class="text-muted">{{item.timeStr}}</text></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 总结 -->
+    <view wx:if="{{currentTab === 6}}">
+      <view class="card">
+        <view class="card-title">{{texts.summaryWeek}}</view>
+        <view class="form-item">
+          <picker mode="multiSelector" range="{{summaryWeekMultiRange}}" value="{{summaryWeekMultiValue}}" bindcolumnchange="onSummaryWeekColumnChange" bindchange="onSummaryWeekChange">
+            <view class="input picker">{{summaryWeek || texts.summaryWeek}}</view>
+          </picker>
+        </view>
+        <button class="btn btn-primary" bindtap="copySummary">{{texts.summaryCopy}}</button>
+      </view>
+      <view class="card">
+        <view class="card-title">{{texts.summaryTitleCard}}</view>
+        <view wx:if="{{summaryList.length === 0}}" class="empty-tip">{{texts.summaryEmpty}}</view>
+        <view wx:for="{{summaryList}}" wx:key="studentNo" class="list-item">
+          <view class="row" bindtap="toggleSummary" data-no="{{item.studentNo}}">
+            <text style="font-weight: 500;">{{item.name}}{{item.jobDisplay ? ' — ' + item.jobDisplay : ''}}</text>
+            <text class="status {{item.status === 'completed' ? 'status-done' : 'status-active'}}">{{item.statusDetail}}</text>
+          </view>
+          <view wx:if="{{expandedSummary[item.studentNo]}}" style="margin-top: 12rpx;">
+            <view wx:if="{{!summarySubs[item.studentNo] || summarySubs[item.studentNo].length === 0}}" class="text-muted">{{texts.summaryNoSubmissions}}</view>
+            <view wx:for="{{summarySubs[item.studentNo]}}" wx:for-item="sub" wx:key="_id" style="margin-top: 8rpx;">
+              <view class="row">
+                <text class="text-muted">{{sub.checkpointName}} v{{sub.version}}</text>
+                <text class="status {{sub.status === 'approved' ? 'status-done' : sub.status === 'rejected' ? 'status-active' : ''}}">{{sub.statusText}}</text>
+              </view>
+              <view class="flex" style="flex-wrap: wrap;">
+                <image wx:for="{{sub.photoFileIDs}}" wx:for-item="photo" wx:key="*this" style="width: 120rpx; height: 120rpx; border-radius: 8rpx; margin-right: 8rpx; margin-top: 8rpx;" src="{{photo}}" mode="aspectFill" data-url="{{photo}}" data-urls="{{sub.photoFileIDs}}" bindtap="previewPhoto" />
+              </view>
+            </view>
+          </view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 日志 -->
+    <view wx:if="{{currentTab === 7}}">
+      <view class="card">
+        <view class="card-title">{{tabs[7]}}</view>
+        <view class="form-item">
+          <picker mode="selector" range="{{logFilterOptions}}" value="{{logFilter}}" bindchange="onLogFilterChange">
+            <view class="input picker">{{logFilterOptions[logFilter]}}</view>
+          </picker>
+        </view>
+        <view wx:if="{{displayLogs.length === 0}}" class="empty-tip">{{texts.logsEmpty}}</view>
+        <view wx:for="{{displayLogs}}" wx:key="_id" class="list-item">
+          <view class="row"><text class="text-muted" style="font-size: 24rpx;">{{item.timeStr}}</text></view>
+          <view style="margin-top: 4rpx;">{{item.text}}</view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 聊天 -->
+    <view wx:if="{{currentTab === 8}}">
+      <view class="card">
+        <view class="card-title">{{tabs[8]}}</view>
+        <view class="form-item">
+          <picker mode="multiSelector" range="{{chatWeekMultiRange}}" value="{{chatWeekMultiValue}}" bindcolumnchange="onChatWeekColumnChange" bindchange="onChatWeekChange">
+            <view class="input picker">{{chatWeek || tabs[8]}}</view>
+          </picker>
+        </view>
+        <scroll-view scroll-y scroll-into-view="{{chatScrollToId}}" scroll-with-animation style="max-height: 700rpx;">
+          <view wx:if="{{chatMessages.length === 0}}" class="empty-tip">{{texts.chatEmpty}}</view>
+          <view wx:for="{{chatMessages}}" wx:key="_id" class="list-item admin-chat-item {{item.senderRole === 'admin' && item.senderOpenid === chatMyOpenid ? 'admin-chat-mine' : ''}}">
+            <view class="row">
+              <text style="font-weight: 500;">{{item.senderRole === 'admin' && item.senderOpenid === chatMyOpenid ? texts.chatMeLabel : (item.senderRole === 'admin' ? (item.senderName || texts.chatAdminLabel) + ' · ' + texts.chatAdminLabel : item.senderName)}}</text>
+              <text class="text-muted" style="font-size: 22rpx;">{{item.timeStr}}</text>
+            </view>
+            <view wx:if="{{item.type === 'image'}}" class="flex" style="flex-wrap: wrap; margin-top: 8rpx;">
+              <image wx:for="{{item.fileIDs}}" wx:for-item="url" wx:key="*this" style="width: 200rpx; height: 200rpx; border-radius: 8rpx; margin-right: 8rpx;" src="{{url}}" mode="aspectFill" data-url="{{url}}" bindtap="previewPhoto" />
+            </view>
+            <view wx:else style="margin-top: 4rpx;">{{item.content}}</view>
+          </view>
+          <view id="admin-chat-bottom"></view>
+        </scroll-view>
+        <view style="display: flex; align-items: center; margin-top: 16rpx;">
+          <view style="font-size: 40rpx; margin-right: 12rpx;" bindtap="sendAdminChatImage">🖼</view>
+          <input style="flex: 1; border: 2rpx solid #e0e0e0; border-radius: 12rpx; padding: 12rpx 20rpx; background: #fafafa; font-size: 28rpx;" placeholder="{{texts.chatPlaceholder}}" value="{{chatInput}}" bindinput="onAdminChatInput" confirm-type="send" bindconfirm="sendAdminChat" />
+          <button class="btn btn-primary" size="mini" style="margin-left: 12rpx; width: 140rpx; flex-shrink: 0;" bindtap="sendAdminChat" disabled="{{chatSending}}">{{texts.chatSend}}</button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 反馈 -->
+    <view wx:if="{{currentTab === 9}}">
+      <view class="card">
+        <view class="card-title">{{tabs[9]}}</view>
+        <view wx:if="{{feedbacks.length === 0}}" class="empty-tip">{{texts.fbEmpty}}</view>
+        <view wx:for="{{feedbacks}}" wx:key="_id" class="list-item">
+          <view class="row">
+            <text style="font-weight: 500;">{{item.name}} · {{item.categoryText}}</text>
+            <text class="status {{item.status === 'pending' ? 'status-active' : 'status-done'}}">{{item.statusText}}</text>
+          </view>
+          <view class="text-muted">{{item.timeStr}}</view>
+          <view style="margin-top: 8rpx;">{{item.content}}</view>
+          <view class="flex" style="flex-wrap: wrap; margin-top: 12rpx;" wx:if="{{item.photos.length}}">
+            <image wx:for="{{item.photos}}" wx:for-item="photo" wx:key="*this" style="width: 120rpx; height: 120rpx; border-radius: 8rpx; margin-right: 12rpx; margin-bottom: 12rpx;" src="{{photo}}" mode="aspectFill" data-url="{{photo}}" data-urls="{{item.photos}}" bindtap="previewPhoto" />
+          </view>
+          <view wx:if="{{item.reply}}" style="margin-top: 12rpx; padding: 16rpx; background: #e8f5e9; border-radius: 8rpx; color: #2e7d32; font-size: 26rpx;">{{texts.fbAdminReply}}：{{item.reply}}</view>
+          <block wx:if="{{item.status !== 'resolved'}}">
+            <view class="form-item" style="margin-top: 12rpx;">
+              <input class="input" placeholder="{{texts.fbReplyPlaceholder}}" data-id="{{item._id}}" value="{{fbReplyTexts[item._id]}}" bindinput="onFbReplyInput" />
+            </view>
+            <view class="list-actions">
+              <button class="btn btn-primary" size="mini" data-id="{{item._id}}" bindtap="replyFeedback">{{texts.fbReply}}</button>
+              <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="resolveFeedback">{{texts.fbResolve}}</button>
+            </view>
+          </block>
+        </view>
+      </view>
+    </view>
+  </view>
+</view>

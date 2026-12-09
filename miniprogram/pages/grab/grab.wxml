@@ -1,0 +1,122 @@
+<view class="container">
+  <view class="card" wx:if="{{loading}}">
+    <view class="empty-tip">{{texts.empty}}</view>
+  </view>
+
+  <view class="card" wx:elif="{{notMyWeek}}">
+    <view class="card-title">{{texts.title}}</view>
+    <view>{{notMyWeekText}}</view>
+  </view>
+
+  <view wx:else>
+    <view class="card">
+      <view class="card-title">{{texts.myJob}}</view>
+      <view wx:if="{{myAssignment}}">
+        <text style="font-weight: 500;">{{myAssignment.jobTitle || '---'}}</text>
+        <view class="text-muted">{{texts.source}}：{{myAssignment.sourceText}}</view>
+      </view>
+      <view wx:else class="empty-tip">{{texts.noJob}}</view>
+    </view>
+
+    <view class="card">
+      <view class="card-title">{{texts.jobList}}</view>
+      <view wx:for="{{jobs}}" wx:key="_id" class="list-item {{item.isMyJob ? 'my-job' : ''}}">
+        <view class="row">
+          <text style="font-weight: 500;">{{item.title}}</text>
+          <text wx:if="{{item.isMyJob}}" class="status my-job-tag">{{item.statusText}}</text>
+          <text wx:elif="{{item.assignment}}" class="status status-done">{{item.statusText}}</text>
+          <text wx:else class="status status-active">{{item.statusText}}</text>
+        </view>
+        <view class="text-muted">{{item.content}}</view>
+        <view class="text-muted" style="margin-top: 8rpx;">{{item.cpText}}</view>
+        <view style="margin-top: 12rpx;" wx:if="{{!item.assignment}}">
+          <button wx:if="{{!myAssignment && canGrabWindow}}" class="btn btn-primary" size="mini" data-id="{{item._id}}" bindtap="grab">{{texts.grab}}</button>
+          <button wx:elif="{{!myAssignment}}" class="btn swap-disabled-btn" size="mini" data-reason="{{texts.grabTipNotWindow}}" bindtap="onGrabDisabled">{{texts.grab}}</button>
+          <button wx:elif="{{canGrabWindow && !selfSubmitted && !hasPendingSwap}}" class="btn my-task-btn" size="mini" data-id="{{item._id}}" data-title="{{item.title}}" bindtap="switchJob">{{texts.switchJob}}</button>
+          <button wx:else class="btn swap-disabled-btn" size="mini" data-reason="{{selfSubmitted ? texts.switchTipSubmitted : hasPendingSwap ? texts.swapTipPendingBlock : texts.grabTipNotWindow}}" bindtap="onGrabDisabled">{{texts.switchJob}}</button>
+        </view>
+        <view style="margin-top: 12rpx;" wx:if="{{item.isMyJob}}">
+          <button class="btn my-task-btn" size="mini" data-id="{{item._id}}" bindtap="openJobFlow">{{texts.myTaskDetail}}</button>
+        </view>
+        <view style="margin-top: 12rpx;" wx:if="{{item.assignment && !item.isMyJob && myAssignment}}">
+          <button wx:if="{{selfSubmitted}}" class="btn swap-disabled-btn" size="mini" data-id="{{item._id}}" data-disabled="true" data-reason="{{texts.swapTipSelfSubmitted}}" bindtap="onSwapClick">{{texts.swapDisabledSelfSubmitted}}</button>
+          <button wx:elif="{{item.assignment.occupantSubmitted}}" class="btn swap-disabled-btn" size="mini" data-id="{{item._id}}" data-disabled="true" data-reason="{{texts.swapTipPeerSubmitted}}" bindtap="onSwapClick">{{texts.swapDisabledPeerSubmitted}}</button>
+          <button wx:elif="{{!canApplyWindow}}" class="btn swap-disabled-btn" size="mini" data-id="{{item._id}}" data-disabled="true" data-reason="{{texts.swapTipWindowClosed}}" bindtap="onSwapClick">{{texts.swapDisabledWindowClosed}}</button>
+          <button wx:elif="{{myPendingTarget && item.assignment.studentNo === myPendingTarget}}" class="btn swap-disabled-btn" size="mini" data-id="{{item._id}}" data-reason="{{texts.swapTipPendingTarget}}" bindtap="onSwapClick">{{texts.swapPending}}</button>
+          <button wx:elif="{{item.pairRejectCount >= 3}}" class="btn swap-disabled-btn" size="mini" data-id="{{item._id}}" data-reason="{{texts.swapTipLimitReached}}" bindtap="onSwapClick">{{texts.swapDisabledLimitReached}}</button>
+          <button wx:elif="{{myPendingTarget}}" class="btn swap-disabled-btn" size="mini" data-id="{{item._id}}" data-reason="{{swapTipPendingOther}}" bindtap="onSwapClick">{{texts.swap}}</button>
+          <button wx:else class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-target="{{item.assignment.studentNo}}" data-name="{{item.assignment.occupantName}}" data-pair-reject-count="{{item.pairRejectCount}}" bindtap="onSwapClick">{{texts.swap}}</button>
+        </view>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{myRequests.length}}">
+      <view class="card-title">{{texts.myRequests}}</view>
+      <view wx:for="{{myRequests}}" wx:key="_id" class="list-item">
+        <view class="row">
+          <text>{{texts.targetNo}} {{item.toName || '---'}}</text>
+          <text class="status status-active">{{item.statusText}}</text>
+        </view>
+        <view class="text-muted">{{texts.reason}}：{{item.reason}}</view>
+        <button wx:if="{{item.status === 'pending'}}" class="btn btn-secondary" size="mini" data-id="{{item._id}}" bindtap="cancelSwap">{{texts.cancel}}</button>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{toMeRequests.length}}">
+      <view class="card-title">{{texts.toMeRequests}}</view>
+      <view wx:for="{{toMeRequests}}" wx:key="_id" class="list-item">
+        <view class="row">
+          <text>{{item.fromName || '---'}}</text>
+          <text class="status status-active">{{item.statusText}}</text>
+        </view>
+        <view class="text-muted">{{texts.reason}}：{{item.reason}}</view>
+        <view class="text-muted" wx:if="{{item.fromCurrentJobText}}">{{texts.requesterJob}}：{{item.fromCurrentJobText}}</view>
+        <view class="list-actions">
+          <button class="btn btn-primary" size="mini" data-id="{{item._id}}" data-action="accept" bindtap="respondSwap">{{texts.accept}}</button>
+          <button class="btn btn-secondary" size="mini" data-id="{{item._id}}" data-action="reject" bindtap="respondSwap">{{texts.reject}}</button>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view class="modal" wx:if="{{swapModal}}">
+    <view class="modal-mask" bindtap="closeSwap"></view>
+    <view class="modal-content">
+      <view class="card-title">{{texts.applySwap}}</view>
+      <view class="form-item">
+        <text class="label">{{texts.targetNo}}</text>
+        <view class="input" style="color: #333;">{{swapTargetName}}</view>
+      </view>
+      <view class="form-item">
+        <text class="label">{{texts.applyReason}}</text>
+        <textarea class="textarea" placeholder="{{texts.applyReason}}" data-field="swapReason" value="{{swapReason}}" bindinput="onSwapInput" maxlength="200" />
+      </view>
+      <view class="text-muted" style="margin-bottom: 24rpx;">{{swapRemainingText}}</view>
+      <button class="btn btn-primary" bindtap="submitSwap">{{texts.submit}}</button>
+      <button class="btn btn-secondary" style="margin-top: 16rpx;" bindtap="closeSwap">{{texts.cancel}}</button>
+    </view>
+  </view>
+
+  <view class="modal" wx:if="{{flowModal}}">
+    <view class="modal-mask" bindtap="closeFlowModal"></view>
+    <view class="modal-content" catchtap="onFlowContentTap">
+      <view class="modal-header">
+        <text class="modal-title">{{texts.jobFlowTitle}}</text>
+        <text class="modal-close" bindtap="closeFlowModal">×</text>
+      </view>
+      <scroll-view class="modal-body" scroll-y>
+        <view wx:if="{{flowLoading}}" class="empty-tip">{{texts.loading}}</view>
+        <view wx:elif="{{flowError}}" class="empty-tip" style="color: #d32f2f;">{{texts.jobFlowLoadFail}}</view>
+        <view wx:elif="{{flowData}}">
+          <view wx:for="{{flowData.flow}}" wx:key="index" class="flow-item">
+            <view class="flow-time text-muted">{{item.timeStr}}</view>
+            <view class="flow-text">{{item.text}}</view>
+          </view>
+          <view class="flow-current">
+            <text style="font-weight: 500;">{{flowData.currentHolderText}}</text>
+          </view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

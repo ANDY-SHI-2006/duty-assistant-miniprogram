@@ -1,0 +1,51 @@
+<view class="container">
+  <view class="card" wx:if="{{loading}}">
+    <view class="empty-tip">{{texts.loading}}</view>
+  </view>
+
+  <view wx:elif="{{error}}">
+    <view class="card">
+      <view class="empty-tip" style="color: #d32f2f;">{{texts.loadFail}}</view>
+      <button class="btn btn-secondary" style="margin-top: 20rpx;" bindtap="load">{{texts.retry}}</button>
+    </view>
+  </view>
+
+  <view wx:else>
+    <view wx:if="{{messages.length === 0}}" class="card">
+      <view class="empty-tip">{{texts.empty}}</view>
+    </view>
+    <view wx:else class="card">
+      <view class="row" style="margin-bottom: 16rpx;">
+        <view style="flex: 1;"></view>
+        <button class="btn btn-secondary" size="mini" style="width: 200rpx; flex-shrink: 0;" bindtap="markAllRead">{{texts.markAllRead}}</button>
+      </view>
+      <view wx:for="{{messages}}" wx:key="_id" class="list-item" bindtap="openDetail" data-id="{{item._id}}">
+        <view class="row">
+          <text style="font-weight: 500;">{{item.displayTitle}}</text>
+          <text wx:if="{{!item.read}}" class="status status-active unread-badge">{{texts.unread}}</text>
+        </view>
+        <view style="margin-top: 8rpx; line-height: 1.5;">{{item.displayContent}}</view>
+        <view class="text-muted" style="margin-top: 8rpx;">{{item.timeStr}}</view>
+      </view>
+    </view>
+  </view>
+
+  <view class="modal-mask" wx:if="{{modalVisible}}" bindtap="closeModal">
+    <view class="modal-content" catchtap="onModalContentTap">
+      <view class="modal-header">
+        <text class="modal-title">{{texts.detailTitle}}</text>
+        <text class="modal-close" bindtap="closeModal">×</text>
+      </view>
+      <scroll-view class="modal-body" scroll-y>
+        <view wx:if="{{currentMessage}}">
+          <view class="row">
+            <text style="font-weight: 500; font-size: 32rpx;">{{currentMessage.displayTitle}}</text>
+            <text wx:if="{{!currentMessage.read}}" class="status status-active unread-badge">{{texts.unread}}</text>
+          </view>
+          <view class="modal-time text-muted">{{currentMessage.timeStr}}</view>
+          <view class="modal-text">{{currentMessage.displayContent}}</view>
+        </view>
+      </scroll-view>
+    </view>
+  </view>
+</view>

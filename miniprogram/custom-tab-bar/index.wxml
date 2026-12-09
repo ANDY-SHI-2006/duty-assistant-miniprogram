@@ -1,0 +1,17 @@
+<cover-view class="tab-bar">
+  <cover-view
+    class="tab-item {{selected === index ? 'active' : ''}}"
+    wx:for="{{list}}"
+    wx:key="index"
+    data-index="{{index}}"
+    data-path="{{item.pagePath}}"
+    bindtap="switchTab"
+  >
+    <cover-view class="icon-wrap">
+      <cover-view class="icon">{{item.icon}}</cover-view>
+      <cover-view wx:if="{{index === 3 && badge > 0}}" class="tab-badge">{{badge}}</cover-view>
+      <cover-view wx:if="{{index === 4 && chatBadge > 0}}" class="tab-badge">{{chatBadge}}</cover-view>
+    </cover-view>
+    <cover-view class="text">{{item.text}}</cover-view>
+  </cover-view>
+</cover-view>

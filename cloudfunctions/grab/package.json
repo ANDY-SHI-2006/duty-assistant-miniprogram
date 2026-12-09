@@ -1,0 +1,9 @@
+{
+  "name": "grab",
+  "version": "1.0.0",
+  "description": "抢选工作与自动分配",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

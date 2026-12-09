@@ -1,0 +1,9 @@
+{
+  "name": "swap",
+  "version": "1.0.0",
+  "description": "工作互换申请与处理",
+  "main": "index.js",
+  "dependencies": {
+    "wx-server-sdk": "latest"
+  }
+}

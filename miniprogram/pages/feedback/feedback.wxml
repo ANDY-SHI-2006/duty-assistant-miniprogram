@@ -1,0 +1,43 @@
+<view class="container">
+  <view class="card">
+    <view class="card-title">{{texts.pageTitle}}</view>
+    <view class="form-item">
+      <text class="label">{{texts.category}}</text>
+      <picker mode="selector" range="{{categoryRange}}" value="{{categoryIndex}}" bindchange="onCategoryChange">
+        <view class="input picker">{{categoryRange[categoryIndex]}}</view>
+      </picker>
+    </view>
+    <view class="form-item">
+      <text class="label">{{texts.content}}</text>
+      <textarea class="textarea" placeholder="{{texts.contentPlaceholder}}" value="{{content}}" bindinput="onContentInput" maxlength="500" auto-height />
+    </view>
+    <view class="form-item">
+      <text class="label">{{texts.photos}}</text>
+      <view class="flex" style="flex-wrap: wrap; margin-top: 12rpx;">
+        <view wx:for="{{photos}}" wx:key="*this" style="position: relative; margin-right: 12rpx; margin-bottom: 12rpx;">
+          <image style="width: 120rpx; height: 120rpx; border-radius: 8rpx;" src="{{item}}" mode="aspectFill" data-url="{{item}}" data-urls="{{photos}}" bindtap="previewPhoto" />
+          <view style="position: absolute; top: -12rpx; right: -12rpx; width: 36rpx; height: 36rpx; line-height: 36rpx; text-align: center; background: #d32f2f; color: #fff; border-radius: 50%; font-size: 24rpx;" data-index="{{index}}" catchtap="removePhoto">×</view>
+        </view>
+        <button wx:if="{{photos.length < 3}}" class="btn btn-secondary" size="mini" style="align-self: center;" bindtap="choosePhotos">＋</button>
+      </view>
+    </view>
+    <button class="btn btn-primary" loading="{{submitting}}" disabled="{{submitting}}" bindtap="submit">{{texts.submit}}</button>
+  </view>
+
+  <view class="card">
+    <view class="card-title">{{texts.myList}}</view>
+    <view wx:if="{{list.length === 0}}" class="empty-tip">{{texts.empty}}</view>
+    <view wx:for="{{list}}" wx:key="_id" class="list-item">
+      <view class="row">
+        <text style="font-weight: 500;">{{item.categoryText}}</text>
+        <text class="status {{item.status === 'pending' ? 'status-active' : 'status-done'}}">{{item.statusText}}</text>
+      </view>
+      <view class="text-muted">{{item.timeStr}}</view>
+      <view style="margin-top: 8rpx;">{{item.content}}</view>
+      <view class="flex" style="flex-wrap: wrap; margin-top: 12rpx;" wx:if="{{item.photos.length}}">
+        <image wx:for="{{item.photos}}" wx:for-item="photo" wx:key="*this" style="width: 120rpx; height: 120rpx; border-radius: 8rpx; margin-right: 12rpx; margin-bottom: 12rpx;" src="{{photo}}" mode="aspectFill" data-url="{{photo}}" data-urls="{{item.photos}}" bindtap="previewPhoto" />
+      </view>
+      <view wx:if="{{item.reply}}" class="fb-reply">{{texts.adminReply}}：{{item.reply}}</view>
+    </view>
+  </view>
+</view>

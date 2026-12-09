@@ -1,0 +1,12 @@
+node_modules/
+.env
+.env.*
+!.env.example
+project.private.config.json
+*.log
+.DS_Store
+Thumbs.db
+_preview/
+dist/
+build/
+coverage/

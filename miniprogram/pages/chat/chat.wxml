@@ -1,0 +1,26 @@
+<view class="chat-page">
+  <scroll-view class="chat-list" style="{{listPadStyle}}" scroll-y scroll-into-view="{{scrollToId}}" scroll-with-animation>
+    <view wx:if="{{loading}}" class="chat-empty">{{texts.loadMore}}...</view>
+    <view wx:elif="{{noPermission}}" class="chat-empty">{{noPermissionText}}</view>
+    <block wx:else>
+      <view wx:if="{{messages.length === 0}}" class="chat-empty">{{texts.empty}}</view>
+      <view wx:for="{{messages}}" wx:key="_id" class="msg-row {{item.senderNo === myNo ? 'msg-mine' : ''}}">
+        <view class="msg-bubble {{item.senderNo === myNo ? 'bubble-mine' : 'bubble-other'}}">
+          <view class="msg-name">{{item.senderNo === myNo ? texts.me : (item.senderRole === 'admin' ? (item.senderName || texts.adminLabel) + ' · ' + texts.adminLabel : item.senderName)}}</view>
+          <view wx:if="{{item.type === 'image'}}" class="msg-images">
+            <image wx:for="{{item.fileIDs}}" wx:for-item="url" wx:key="*this" class="msg-image" src="{{url}}" mode="aspectFill" data-url="{{url}}" bindtap="preview" />
+          </view>
+          <view wx:else class="msg-text">{{item.content}}</view>
+          <view class="msg-time">{{item.timeStr}}</view>
+        </view>
+      </view>
+      <view id="chat-bottom" class="chat-bottom-anchor"></view>
+    </block>
+  </scroll-view>
+
+  <view class="chat-input-bar" style="{{inputBarStyle}}">
+    <view class="chat-img-btn" bindtap="sendImage">🖼</view>
+    <input class="chat-input" placeholder="{{texts.placeholder}}" value="{{inputText}}" bindinput="onInput" confirm-type="send" bindconfirm="send" />
+    <button class="chat-send-btn" bindtap="send" disabled="{{sending}}">{{texts.send}}</button>
+  </view>
+</view>

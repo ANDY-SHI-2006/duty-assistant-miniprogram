@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "openapi": [
+      "subscribeMessage.send"
+    ]
+  },
+  "triggers": [
+    {
+      "name": "autoAssignTrigger",
+      "type": "timer",
+      "config": "0 5 0 * * WED *"
+    },
+    {
+      "name": "weeklyCodeTrigger",
+      "type": "timer",
+      "config": "0 0 6 * * MON *"
+    },
+    {
+      "name": "dailyApiUsageReportTrigger",
+      "type": "timer",
+      "config": "0 0 0 * * * *"
+    }
+  ]
+}

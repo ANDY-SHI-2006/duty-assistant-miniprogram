@@ -1,0 +1,33 @@
+{
+  "pages": [
+    "pages/entry/entry",
+    "pages/status/status",
+    "pages/grab/grab",
+    "pages/duty/duty",
+    "pages/messages/messages",
+    "pages/chat/chat",
+    "pages/admin/admin",
+    "pages/admin-messages/admin-messages",
+    "pages/feedback/feedback"
+  ],
+  "window": {
+    "backgroundTextStyle": "light",
+    "navigationBarBackgroundColor": "#4caf50",
+    "navigationBarTitleText": "值日生打卡",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f5f5"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#999999",
+    "selectedColor": "#4caf50",
+    "backgroundColor": "#ffffff",
+    "list": [
+      { "pagePath": "pages/status/status", "text": "状态" },
+      { "pagePath": "pages/grab/grab", "text": "抢选" },
+      { "pagePath": "pages/duty/duty", "text": "值日" },
+      { "pagePath": "pages/messages/messages", "text": "消息" }
+    ]
+  },
+  "sitemapLocation": "sitemap.json"
+}

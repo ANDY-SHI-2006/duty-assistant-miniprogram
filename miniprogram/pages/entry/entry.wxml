@@ -1,0 +1,41 @@
+<view class="container">
+  <view wx:if="{{!ready}}" class="card" style="text-align: center; padding: 60rpx 0;">
+    <text class="text-muted">{{texts.loading}}</text>
+  </view>
+  <view class="card" wx:if="{{ready}}">
+    <view class="card-title">
+      <text>{{texts.title}}</text>
+      <view style="flex: 1;"></view>
+      <text class="lang-switch" bindtap="toggleLang">{{texts.langZh}} / {{texts.langEn}}</text>
+    </view>
+    <view class="form-item">
+      <text class="label">{{texts.weekCodeLabel}}</text>
+      <input class="input" placeholder="{{texts.weekCodePlaceholder}}" data-field="weekCode" value="{{weekCode}}" bindinput="onInput" />
+    </view>
+    <view class="form-item">
+      <text class="label">{{texts.studentNoLabel}}</text>
+      <input class="input" placeholder="{{texts.studentNoPlaceholder}}" data-field="studentNo" value="{{studentNo}}" bindinput="onInput" />
+    </view>
+    <checkbox-group bindchange="onAutoLoginChange">
+      <label class="checkbox-label">
+        <checkbox value="1" checked="{{autoLogin}}" />
+        <text>{{texts.autoLogin}}</text>
+      </label>
+    </checkbox-group>
+    <button class="btn btn-primary" bindtap="submit">{{texts.submit}}</button>
+    <button wx:if="{{isAdmin}}" class="btn btn-secondary" style="margin-top: 16rpx;" bindtap="goAdmin">{{texts.adminEntry}}</button>
+    <view wx:if="{{!isAdmin}}" class="invite-toggle" bindtap="toggleInvite">{{texts.inviteToggle}}</view>
+    <block wx:if="{{inviteVisible}}">
+      <view class="form-item">
+        <text class="label">{{texts.inviteCodeLabel}}</text>
+        <input class="input" placeholder="{{texts.inviteCodePlaceholder}}" data-field="inviteCode" value="{{inviteCode}}" bindinput="onInput" />
+      </view>
+      <view class="form-item">
+        <text class="label">{{texts.inviteNameLabel}}</text>
+        <input class="input" placeholder="{{texts.inviteNamePlaceholder}}" data-field="inviteName" value="{{inviteName}}" bindinput="onInput" />
+      </view>
+      <button class="btn btn-secondary" bindtap="submitInvite">{{texts.inviteSubmit}}</button>
+    </block>
+    <view class="text-muted" style="margin-top: 24rpx;">{{texts.tip}}</view>
+  </view>
+</view>

@@ -1,0 +1,75 @@
+<view class="container">
+  <view class="card" wx:if="{{loading}}">
+    <view class="empty-tip">{{texts.loading || 'Loading...'}}</view>
+  </view>
+
+  <view wx:else>
+    <view class="card">
+      <view class="card-title">
+        <text>{{texts.title}}</text>
+        <view style="flex: 1;"></view>
+        <text class="lang-switch" bindtap="toggleLang">{{texts.langZh}} / {{texts.langEn}}</text>
+      </view>
+      <view class="row">
+        <text>{{texts.currentStatus}}</text>
+        <text class="status {{window.status === 'grabbing' ? 'status-active' : window.status === 'makeup' ? 'status-done' : ''}}">{{windowLabel}}</text>
+      </view>
+      <view class="row" style="margin-top: 12rpx;">
+        <text>{{texts.dutyWeek}}</text>
+        <text class="text-muted">{{weekStartStr}}</text>
+      </view>
+      <view class="row" style="margin-top: 12rpx;" wx:if="{{student}}">
+        <text>{{texts.dutyStudent}}</text>
+        <text class="text-muted">{{student.name}}</text>
+      </view>
+    </view>
+
+    <view class="card" wx:if="{{!isDutyWeek}}">
+      <view class="card-title">{{texts.title}}</view>
+      <view>{{texts.notMyWeek}}</view>
+    </view>
+
+    <view class="card" wx:if="{{isDutyWeek && window.status === 'waiting'}}">
+      <view class="card-title">{{texts.waitingTitle}}</view>
+      <view>{{texts.waitingDesc}}</view>
+    </view>
+
+    <view class="card" wx:if="{{isDutyWeek && window.status === 'makeup'}}">
+      <view class="card-title">{{texts.makeupTitle}}</view>
+      <view style="color: #d32f2f;">{{texts.makeupDesc}}</view>
+    </view>
+
+    <view class="card" wx:if="{{isDutyWeek && assignment}}">
+      <view class="card-title">{{texts.myJob}}</view>
+      <view style="font-weight: 500;">{{assignment.jobTitle || '---'}}</view>
+      <view class="text-muted" wx:if="{{assignment.sourceText}}">{{texts.jobSource}}：{{assignment.sourceText}}</view>
+    </view>
+
+    <view class="card" wx:if="{{isDutyWeek && pendingSwapCount > 0}}">
+      <view class="card-title">{{texts.pendingSwap}}</view>
+      <view>{{pendingSwapDesc}}</view>
+    </view>
+
+    <view class="card" wx:if="{{isDutyWeek}}" bindtap="goMessages">
+      <view class="card-title">
+        <text>{{texts.unreadMessages}}</text>
+        <view style="flex: 1;"></view>
+        <text wx:if="{{unreadCount > 0}}" style="color: #d32f2f; font-weight: 600;">{{unreadCount}}</text>
+      </view>
+      <view class="text-muted">{{unreadMessagesDesc}}</view>
+    </view>
+
+    <view class="card" wx:if="{{isDutyWeek}}">
+      <button class="btn btn-primary" bindtap="goGrab">{{texts.goGrab}}</button>
+      <button class="btn btn-secondary" style="margin-top: 16rpx;" bindtap="goDuty">{{texts.goDuty}}</button>
+    </view>
+
+    <view style="text-align: center; margin-top: 24rpx;">
+      <text class="text-muted" style="padding: 12rpx 24rpx;" bindtap="goFeedback">{{texts.feedback}}</text>
+    </view>
+
+    <view style="text-align: center; margin-top: 8rpx;">
+      <text class="text-muted" style="padding: 12rpx 24rpx;" bindtap="logout">{{texts.logout}}</text>
+    </view>
+  </view>
+</view>
